@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { reviewAPI } from '../services/api';
-import { Container, Row, Col, Card, Form, Button, Spinner, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Button, Spinner } from 'react-bootstrap';
+import ReactStars from 'react-rating-stars-component';
 import { useAuth } from '../context/AuthContext';
 import { FaStar, FaUser } from 'react-icons/fa';
 import toast from 'react-hot-toast';
@@ -10,7 +11,6 @@ const ReviewsPage = () => {
   const [stats, setStats] = useState({ average: 0, total: 0, distribution: {} });
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
-  const [hoverRating, setHoverRating] = useState(0);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
 
@@ -54,8 +54,8 @@ const ReviewsPage = () => {
     }
   };
 
-  const handleRatingClick = (value) => {
-    setRating(value);
+  const ratingChanged = (newRating) => {
+    setRating(newRating);
   };
 
   if (loading) return <div className="text-center mt-5"><Spinner animation="border" /></div>;
@@ -97,20 +97,13 @@ const ReviewsPage = () => {
             <Form onSubmit={handleSubmit}>
               <Form.Group className="mb-3">
                 <Form.Label>Rating</Form.Label>
-                <div className="d-flex">
-                  {[1, 2, 3, 4, 5].map(star => (
-                    <FaStar
-                      key={star}
-                      size={30}
-                      className="me-2"
-                      style={{ cursor: 'pointer' }}
-                      color={(hoverRating || rating) >= star ? '#ffc107' : '#e4e5e9'}
-                      onClick={() => handleRatingClick(star)}
-                      onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(0)}
-                    />
-                  ))}
-                </div>
+                <ReactStars
+                  count={5}
+                  onChange={ratingChanged}
+                  size={30}
+                  activeColor="#ffd700"
+                  value={rating}
+                />
               </Form.Group>
               <Form.Group className="mb-3">
                 <Form.Label>Your Experience</Form.Label>

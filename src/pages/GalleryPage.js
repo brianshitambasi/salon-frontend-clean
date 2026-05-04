@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { galleryAPI } from '../services/api';
-import { Container, Row, Col, Card, Spinner, Modal, Image, Button, Form, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Card, Spinner, Modal, Image, Button, Form } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';
-import { FaHeart, FaRegHeart, FaTrash, FaEdit, FaComment, FaPlus, FaUpload, FaImage } from 'react-icons/fa';
+import { FaHeart, FaRegHeart, FaTrash, FaEdit, FaComment, FaPlus } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import axios from 'axios';
 
@@ -17,8 +17,8 @@ const GalleryPage = () => {
   const [commentText, setCommentText] = useState('');
   const [formData, setFormData] = useState({ title: '', imageUrl: '', description: '' });
   const [selectedFile, setSelectedFile] = useState(null);
-  const [uploading, setUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const { user, isAdmin } = useAuth();
 
   const API_URL = process.env.REACT_APP_API_URL || 'https://salon-1-1.onrender.com/api';
@@ -42,7 +42,6 @@ const GalleryPage = () => {
     const file = e.target.files[0];
     if (!file) return;
     
-    // Check file type
     const isImage = file.type.startsWith('image/');
     const isVideo = file.type.startsWith('video/');
     
@@ -51,14 +50,12 @@ const GalleryPage = () => {
       return;
     }
     
-    // Check file size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
       toast.error('File too large. Max 10MB');
       return;
     }
     
     setSelectedFile(file);
-    // Create preview
     const reader = new FileReader();
     reader.onloadend = () => {
       setPreviewUrl(reader.result);
@@ -75,20 +72,18 @@ const GalleryPage = () => {
     
     setUploading(true);
     try {
-      const endpoint = isImage ? '/upload/image' : '/upload/video';
       const token = localStorage.getItem('token');
+      const endpoint = isImage ? '/upload/image' : '/upload/video';
       const res = await axios.post(`${API_URL}${endpoint}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           Authorization: `Bearer ${token}`
         }
       });
-      
-      const url = isImage ? res.data.imageUrl : res.data.videoUrl;
-      toast.success('File uploaded successfully!');
-      return url;
+      toast.success('File uploaded!');
+      return isImage ? res.data.imageUrl : res.data.videoUrl;
     } catch (err) {
-      toast.error('Upload failed: ' + (err.response?.data?.message || err.message));
+      toast.error('Upload failed');
       return null;
     } finally {
       setUploading(false);
@@ -100,7 +95,6 @@ const GalleryPage = () => {
     
     let imageUrl = formData.imageUrl;
     
-    // Upload file if selected
     if (selectedFile) {
       const uploadedUrl = await uploadFile();
       if (uploadedUrl) {
@@ -275,7 +269,6 @@ const GalleryPage = () => {
         ))}
       </Row>
 
-      {/* Image/Video Modal */}
       <Modal show={selectedImage} onHide={() => setSelectedImage(null)} centered size="lg">
         <Modal.Body className="p-0">
           {selectedImage?.match(/\.(mp4|mov|avi|webm)$/i) ? (
@@ -286,7 +279,6 @@ const GalleryPage = () => {
         </Modal.Body>
       </Modal>
 
-      {/* Add/Edit Post Modal */}
       <Modal show={showPostModal} onHide={() => { setShowPostModal(false); setEditingPost(null); setFormData({}); setSelectedFile(null); setPreviewUrl(null); }} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>{editingPost ? 'Edit Post' : 'Add New Post'}</Modal.Title>
@@ -354,7 +346,6 @@ const GalleryPage = () => {
         </Modal.Body>
       </Modal>
 
-      {/* Comments Modal */}
       <Modal show={showCommentModal} onHide={() => { setShowCommentModal(false); setCommentText(''); }} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>Comments for {selectedPost?.title}</Modal.Title>
